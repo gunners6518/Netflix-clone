@@ -9,7 +9,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Netflix Clone",
-  description: "Netflix Clone built with Next.js 15 and React 19",
+  description:
+    "A Netflix-style streaming UI built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4, powered by the TMDB API.",
 };
 
 export default function RootLayout({
@@ -20,7 +21,7 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className={inter.variable}>
+    <html lang="en" className={inter.variable}>
       <body className="bg-black text-white antialiased">
         {children}
         {modal}

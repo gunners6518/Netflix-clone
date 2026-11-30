@@ -1,5 +1,5 @@
 import { Row } from "./Row";
-import { fetchMovies, type MovieCategory } from "@/lib/tmdb";
+import { fetchMovies, type Movie, type MovieCategory } from "@/lib/tmdb";
 import { fetchMovieVideos } from "@/lib/actions/tmdb";
 
 type MovieRowProps = {
@@ -9,7 +9,7 @@ type MovieRowProps = {
 export async function MovieRow({ category }: MovieRowProps) {
   const movies = await fetchMovies(category.url);
   
-  // トレイラーが取得できる映画のみをフィルタリング
+  // Keep only titles that have a playable YouTube trailer
   const moviesWithTrailers = await Promise.all(
     movies.map(async (movie) => {
       try {
@@ -21,7 +21,7 @@ export async function MovieRow({ category }: MovieRowProps) {
     })
   );
   
-  const filteredMovies = moviesWithTrailers.filter((movie): movie is typeof movie => movie !== null);
+  const filteredMovies = moviesWithTrailers.filter((movie): movie is Movie => movie !== null);
   
   if (filteredMovies.length === 0) {
     return null;

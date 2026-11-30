@@ -1,12 +1,13 @@
 "use server";
 
-function getApiKey() {
-  const apiKey = process.env.TMDB_API_KEY;
-  if (!apiKey) {
-    throw new Error("TMDB_API_KEY is not set");
-  }
-  return apiKey;
-}
+import { getApiKey } from "@/lib/tmdb";
+
+type TmdbVideo = {
+  key: string;
+  name?: string;
+  site: string;
+  type: string;
+};
 
 export async function fetchMovieVideos(movieId: string) {
   const API_KEY = getApiKey();
@@ -31,24 +32,22 @@ export async function fetchMovieVideos(movieId: string) {
     throw new Error(`Failed to fetch videos: ${response.statusText}`);
   }
 
-  const data = await response.json();
+  const data: { results?: TmdbVideo[] } = await response.json();
+  const videos = data.results ?? [];
   
-  const trailer = data.results?.find(
-    (video: any) => 
-      video.type === "Trailer" && 
+  // Prefer an official "Trailer" on YouTube, then any YouTube trailer, then any YouTube video
+  const trailer = videos.find(
+    (video) =>
+      video.type === "Trailer" &&
       video.site === "YouTube" &&
-      (video.name?.toLowerCase().includes("trailer") || 
-       video.name?.toLowerCase().includes("トレイラー") ||
-       video.name?.toLowerCase().includes("予告"))
+      video.name?.toLowerCase().includes("trailer")
   );
-  
-  const youtubeTrailer = data.results?.find(
-    (video: any) => video.type === "Trailer" && video.site === "YouTube"
+
+  const youtubeTrailer = videos.find(
+    (video) => video.type === "Trailer" && video.site === "YouTube"
   );
-  
-  const youtubeVideo = data.results?.find(
-    (video: any) => video.site === "YouTube"
-  );
+
+  const youtubeVideo = videos.find((video) => video.site === "YouTube");
   
   return trailer?.key || youtubeTrailer?.key || youtubeVideo?.key || null;
 }

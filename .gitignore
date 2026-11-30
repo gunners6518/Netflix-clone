@@ -30,3 +30,6 @@ docs/旧原稿/
 *.njsproj
 *.sln
 *.sw?
+
+# TypeScript
+*.tsbuildinfo

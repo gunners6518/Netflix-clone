@@ -18,16 +18,20 @@ export type MovieCategory = {
   isLargeRow?: boolean;
 };
 
-function getApiKey() {
-  const apiKey = process.env.TMDB_API_KEY;
+const LANGUAGE = "en-US";
+const REGION = "US";
+
+/** True when a TMDB API key is configured (server-side only). */
+export function hasTmdbApiKey(): boolean {
+  return Boolean(process.env.TMDB_API_KEY?.trim());
+}
+
+export function getApiKey(): string {
+  const apiKey = process.env.TMDB_API_KEY?.trim();
   if (!apiKey) {
-    throw new Error("TMDB_API_KEY is not set");
+    throw new Error("TMDB_API_KEY is not set. Copy .env.example to .env.local and add your key.");
   }
-  const cleanedKey = apiKey.trim();
-  if (!cleanedKey) {
-    throw new Error("TMDB_API_KEY is empty after trimming");
-  }
-  return cleanedKey;
+  return apiKey;
 }
 
 export function getMovieCategories(): MovieCategory[] {
@@ -36,32 +40,32 @@ export function getMovieCategories(): MovieCategory[] {
   return [
     {
       title: "NETFLIX ORIGINALS",
-      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_networks=213&watch_region=JP&language=ja`,
+      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_networks=213&watch_region=${REGION}&language=${LANGUAGE}`,
       isLargeRow: true,
     },
     {
-      title: "Trending Movies",
-      url: `${BASE_URL}/trending/all/week?api_key=${API_KEY}&watch_region=JP&language=ja-JP`,
+      title: "Trending Now",
+      url: `${BASE_URL}/trending/all/week?api_key=${API_KEY}&watch_region=${REGION}&language=${LANGUAGE}`,
     },
     {
-      title: "Action Movies",
-      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10759&watch_region=JP&language=ja-JP`,
+      title: "Action & Adventure",
+      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10759&watch_region=${REGION}&language=${LANGUAGE}`,
     },
     {
-      title: "News Movies",
-      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10763&watch_region=JP&language=ja-JP`,
+      title: "News",
+      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10763&watch_region=${REGION}&language=${LANGUAGE}`,
     },
     {
-      title: "Kids Movies",
-      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10762&watch_region=JP&language=ja-JP`,
+      title: "Kids",
+      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10762&watch_region=${REGION}&language=${LANGUAGE}`,
     },
     {
-      title: "Romance Movies",
-      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10749&watch_region=JP&language=ja-JP`,
+      title: "Romance",
+      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=10749&watch_region=${REGION}&language=${LANGUAGE}`,
     },
     {
       title: "Documentaries",
-      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=99&watch_region=JP&language=ja-JP`,
+      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=99&watch_region=${REGION}&language=${LANGUAGE}`,
     },
   ];
 }
@@ -81,7 +85,7 @@ export async function fetchMovies(url: string): Promise<Movie[]> {
         errorMessage = `TMDB API Error: ${errorData.status_message} (${response.status})`;
       }
     } catch {
-      // JSONパースに失敗した場合はデフォルトメッセージを使用
+      // Fall back to the default message if the body is not JSON
     }
     
     throw new Error(errorMessage);
@@ -103,7 +107,7 @@ export async function fetchMovieById(movieId: string): Promise<Movie | null> {
   const API_KEY = getApiKey();
 
   const response = await fetch(
-    `${BASE_URL}/tv/${movieId}?api_key=${API_KEY}&language=ja-JP`,
+    `${BASE_URL}/tv/${movieId}?api_key=${API_KEY}&language=${LANGUAGE}`,
     {
       next: { revalidate: 3600 },
     }
