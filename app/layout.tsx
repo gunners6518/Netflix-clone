@@ -8,9 +8,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Netflix Clone",
+  title: "Movie Explorer",
   description:
-    "A Netflix-style streaming UI built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4, powered by the TMDB API.",
+    "Browse trending movies and TV series and watch trailers. A streaming-style UI built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4, powered by the TMDB API.",
 };
 
 export default function RootLayout({

@@ -24,11 +24,9 @@ export function Header() {
       }`}
     >
       <Link href="/" className="fixed left-5">
-        <img
-          className="w-20 object-contain cursor-pointer"
-          src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Netflix_2015_logo.svg/1920px-Netflix_2015_logo.svg.png"
-          alt="Netflix Logo"
-        />
+        <span className="text-lg md:text-xl font-extrabold tracking-tight cursor-pointer select-none">
+          Movie<span className="text-brand-accent">Explorer</span>
+        </span>
       </Link>
     </div>
   );

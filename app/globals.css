@@ -1,11 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-netflix-red: #E50914;
-  --color-netflix-black: #000000;
-  --color-netflix-dark-gray: #141414;
-  --color-netflix-gray: #808080;
-  --color-netflix-white: #FFFFFF;
+  --color-brand-accent: #6366F1;
 
   /* Shadcn/ui CSS Variables */
   --background: 0 0% 100%;

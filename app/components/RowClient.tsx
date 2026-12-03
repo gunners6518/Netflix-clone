@@ -158,7 +158,7 @@ export function RowClient({ title, movies, isLargeRow }: RowClientProps) {
               
               <Link
                 href={`/movie/${selectedMovie.id}`}
-                className="inline-block mt-4 md:mt-6 px-6 py-2 bg-netflix-red hover:bg-netflix-red/90 text-white rounded font-semibold transition-colors"
+                className="inline-block mt-4 md:mt-6 px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded font-semibold transition-colors"
                 onClick={handleClose}
               >
                 More info
