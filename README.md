@@ -2,9 +2,7 @@
 
 Browse trending movies and TV series and watch their trailers. A Netflix-style streaming UI demo built with **Next.js 15 (App Router)**, **React 19**, **TypeScript** and **Tailwind CSS v4**. Titles, artwork and trailers come from [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
 
-**Live demo:** _coming soon (Vercel)_ — no sign-up or login required.
-
-> Screenshots below were taken before the rebrand and still show the old header; they will be refreshed after the new deployment.
+**Live demo:** https://movie-explorer-lilac.vercel.app — no sign-up or login required.
 
 ![Home screen](docs/screenshots/home.jpg)
 
