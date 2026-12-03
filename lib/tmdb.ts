@@ -39,8 +39,8 @@ export function getMovieCategories(): MovieCategory[] {
   
   return [
     {
-      title: "NETFLIX ORIGINALS",
-      url: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_networks=213&watch_region=${REGION}&language=${LANGUAGE}`,
+      title: "Popular Series",
+      url: `${BASE_URL}/tv/popular?api_key=${API_KEY}&language=${LANGUAGE}`,
       isLargeRow: true,
     },
     {
@@ -127,17 +127,17 @@ export async function fetchMovieById(movieId: string): Promise<Movie | null> {
   };
 }
 
-export async function fetchNetflixOriginals(): Promise<Movie[]> {
+export async function fetchFeaturedSeries(): Promise<Movie[]> {
   const categories = getMovieCategories();
-  const category = categories.find((c) => c.title === "NETFLIX ORIGINALS");
+  const category = categories.find((c) => c.title === "Popular Series");
   if (!category) {
-    throw new Error("NETFLIX ORIGINALS category not found");
+    throw new Error("Popular Series category not found");
   }
   return fetchMovies(category.url);
 }
 
 export async function fetchRandomMovie(): Promise<Movie | null> {
-  const movies = await fetchNetflixOriginals();
+  const movies = await fetchFeaturedSeries();
   const moviesWithBackdrop = movies.filter((movie) => movie.backdrop_path);
   if (moviesWithBackdrop.length === 0) {
     return null;

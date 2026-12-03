@@ -1,8 +1,8 @@
 {
-  "name": "netflix-clone",
+  "name": "movie-explorer",
   "version": "1.0.0",
   "private": true,
-  "description": "Netflix-style streaming UI built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4, using the TMDB API.",
+  "description": "Movie Explorer: a streaming-style movie and TV browser built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4, using the TMDB API.",
   "engines": {
     "node": ">=18.18"
   },
