@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import type { Movie } from "@/lib/tmdb";
 import { X } from "lucide-react";
@@ -14,6 +14,9 @@ type RowClientProps = {
 export function RowClient({ title, movies, isLargeRow }: RowClientProps) {
   const [trailerUrl, setTrailerUrl] = useState<string | null>(null);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [trailerMissing, setTrailerMissing] = useState(false);
+  // Tracks the latest click so a slow response for a previous title is ignored
+  const latestRequestId = useRef<string | null>(null);
 
   const handleClick = async (movie: Movie, e: React.MouseEvent) => {
     e.preventDefault();
@@ -24,27 +27,36 @@ export function RowClient({ title, movies, isLargeRow }: RowClientProps) {
       return;
     }
     
-    const clickedMovieId = movie.id;
+    latestRequestId.current = movie.id;
     setSelectedMovie(movie);
     setTrailerUrl(null);
-    
+    setTrailerMissing(false);
+
     try {
       const response = await fetch(`/api/movies/${movie.id}/videos`);
-      const data = await response.json();
-      
-      if (data.key && clickedMovieId === movie.id) {
+      const data: { key?: string | null } = await response.json();
+      if (latestRequestId.current !== movie.id) {
+        return;
+      }
+
+      if (data.key) {
         setTrailerUrl(data.key);
-      } else if (!data.key) {
-        console.warn(`No trailer found for movie: ${movie.name} (ID: ${movie.id})`);
+      } else {
+        setTrailerMissing(true);
       }
     } catch (error) {
       console.error("Failed to fetch trailer:", error);
+      if (latestRequestId.current === movie.id) {
+        setTrailerMissing(true);
+      }
     }
   };
 
   const handleClose = () => {
+    latestRequestId.current = null;
     setTrailerUrl(null);
     setSelectedMovie(null);
+    setTrailerMissing(false);
   };
 
   const image_url = "https://image.tmdb.org/t/p/original";
@@ -125,7 +137,7 @@ export function RowClient({ title, movies, isLargeRow }: RowClientProps) {
                   <iframe
                     className="w-full h-full"
                     src={`https://www.youtube.com/embed/${trailerUrl}?autoplay=1&rel=0`}
-                    title={`${selectedMovie.name} - トレイラー`}
+                    title={`${selectedMovie.name} - Trailer`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
@@ -133,7 +145,7 @@ export function RowClient({ title, movies, isLargeRow }: RowClientProps) {
               ) : (
                 <div className="aspect-video w-full rounded-lg overflow-hidden bg-gray-900 flex items-center justify-center">
                   <p className="text-gray-400">
-                    {selectedMovie ? "トレイラーを読み込み中..." : "トレイラーが見つかりませんでした"}
+                    {trailerMissing ? "No trailer available for this title." : "Loading trailer..."}
                   </p>
                 </div>
               )}
@@ -149,7 +161,7 @@ export function RowClient({ title, movies, isLargeRow }: RowClientProps) {
                 className="inline-block mt-4 md:mt-6 px-6 py-2 bg-netflix-red hover:bg-netflix-red/90 text-white rounded font-semibold transition-colors"
                 onClick={handleClose}
               >
-                詳細を見る
+                More info
               </Link>
             </div>
           </div>

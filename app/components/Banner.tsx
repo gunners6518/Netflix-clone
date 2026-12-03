@@ -9,7 +9,7 @@ function truncate(str: string | undefined, n: number): string {
     return "";
   }
   if (str.length > n) {
-    return str.substr(0, n - 1) + "...";
+    return str.slice(0, n - 1) + "...";
   } else {
     return str;
   }

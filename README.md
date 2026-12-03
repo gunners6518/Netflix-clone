@@ -1,118 +1,89 @@
-# Netflix Clone - ハンズオン教材
+# Netflix Clone
 
-Next.js 15、React 19、Tailwind CSS v4を使用したNetflixクローンアプリケーションのハンズオン教材です。
+A Netflix-style streaming UI built with **Next.js 15 (App Router)**, **React 19**, **TypeScript** and **Tailwind CSS v4**. Titles, artwork and trailers come from [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
 
-## 📚 この教材について
+**Live demo:** _coming soon (Vercel)_ — no sign-up or login required.
 
-このプロジェクトは、最新のReact 19とNext.js 15の機能を学習するための実践的なハンズオン教材です。以下の技術スタックと概念を学ぶことができます。
+![Home screen](docs/screenshots/home.jpg)
 
-## 🛠️ 使用技術
+| Title detail with trailer | Mobile |
+| --- | --- |
+| ![Detail page](docs/screenshots/detail.jpg) | ![Mobile view](docs/screenshots/mobile.jpg) |
 
-- **Next.js 15** (App Router)
-- **React 19**
-- **TypeScript**
-- **Tailwind CSS v4** (CSS-first)
-- **Shadcn/ui**
-- **Server Actions**
-- **TMDB API**
+## Features
 
-## 📁 プロジェクト構成
+- **Hero banner** with a random featured title
+- **Up to seven category rows** (Originals, Trending, Action & Adventure, Kids, …) with horizontal scrolling
+- **Trailer preview**: click a poster to play its YouTube trailer in an overlay
+- **Title detail page** at `/movie/[id]`, also shown as a **modal** when opened from the home screen
+- **Responsive layout** for mobile, tablet and desktop
+- **Open access**: no account needed to browse
 
-```
-Netflix-clone/
-├── app/                    # Next.js App Router
-│   ├── @modal/            # Intercepting Routes（モーダル表示）
-│   ├── api/               # API Routes
-│   ├── components/        # Reactコンポーネント
-│   │   ├── ui/           # Shadcn/uiコンポーネント
-│   │   ├── Banner.tsx    # バナーコンポーネント
-│   │   ├── Header.tsx    # ヘッダーコンポーネント
-│   │   ├── MovieRow.tsx  # 映画リスト行コンポーネント
-│   │   └── ...
-│   ├── movie/            # 映画詳細ページ
-│   ├── layout.tsx        # ルートレイアウト
-│   └── page.tsx          # ホームページ
-├── lib/                   # ユーティリティ関数
-│   ├── actions/          # Server Actions
-│   ├── tmdb.ts           # TMDB API関連
-│   └── utils.ts          # 共通ユーティリティ
-└── docs/                  # ドキュメント
-```
+## Tech stack
 
-## 🚀 セットアップ
+| Area | Tools |
+| --- | --- |
+| Framework | Next.js 15 (App Router), React 19 |
+| Language | TypeScript (strict mode) |
+| Styling | Tailwind CSS v4, shadcn/ui primitives (Radix UI), lucide-react icons |
+| Data | TMDB REST API |
+| CI | GitHub Actions (type check + production build) |
 
-### 1. 依存関係のインストール
+## Implementation notes
+
+- **Server-side data fetching.** Pages and rows are async React Server Components. The TMDB API key is read only on the server; the browser talks to an internal route (`/api/movies/[id]/videos`) and never sees the key.
+- **Streaming with Suspense.** Each category row is wrapped in its own `<Suspense>` boundary with a skeleton fallback, so the page renders progressively instead of waiting for all seven requests.
+- **Caching.** TMDB requests use `fetch` with `next: { revalidate: 3600 }`, so the home page is statically generated and refreshed at most once an hour.
+- **Intercepting + parallel routes.** `app/@modal/(.)movie/[id]` shows the detail page as an overlay during client-side navigation, while `app/movie/[id]` serves the same URL as a full page on reload or direct link.
+- **Parallel requests.** The detail page loads title data and the trailer with `Promise.all`.
+- **Typed API layer.** TMDB responses are mapped into a small `Movie` type in `lib/tmdb.ts`; components only depend on that type.
+- **Race-safe trailer loading.** When posters are clicked quickly, responses for an earlier click are ignored so the overlay always matches the selected title.
+
+## Getting started
+
+Requirements: Node.js 18.18 or later, and a free TMDB API key ([get one here](https://www.themoviedb.org/settings/api)).
 
 ```bash
+git clone https://github.com/gunners6518/Netflix-clone.git
+cd Netflix-clone
 npm install
-```
-
-### 2. 環境変数の設定
-
-`.env.local`ファイルをプロジェクトルートに作成し、以下の環境変数を設定してください：
-
-```env
-# TMDB API（映画データ取得に必要）
-TMDB_API_KEY=your_tmdb_api_key
-```
-
-#### TMDB APIの取得方法
-
-1. [TMDB](https://www.themoviedb.org/)でアカウントを作成
-2. 設定 → API → APIキーのリクエスト
-3. 取得したAPIキーを`.env.local`に設定
-
-### 3. 開発サーバーの起動
-
-```bash
+cp .env.example .env.local   # then set TMDB_API_KEY in .env.local
 npm run dev
 ```
 
-ブラウザで [http://localhost:3000](http://localhost:3000) を開いて確認してください。
+Open http://localhost:3000.
 
-## ✨ 主な機能
+Without `TMDB_API_KEY`, the app still builds and shows a setup notice instead of the catalog.
 
-- ✅ **Server Components** - サーバーサイドでのデータ取得とレンダリング
-- ✅ **Intercepting Routes** - モーダル表示による映画詳細の表示
-- ✅ **YouTubeトレイラー** - 映画のトレイラー動画の表示
-- ✅ **Streaming SSR** - Suspenseを使ったストリーミングレンダリング
-- ✅ **Server Actions** - サーバーサイドでのデータ処理
-- ✅ **レスポンシブデザイン** - モバイル・タブレット・デスクトップ対応
+### Scripts
 
-## 📖 学習ポイント
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files |
 
-### React 19の新機能
+## Deploying to Vercel
 
-- **Server Components** - デフォルトでサーバーコンポーネント
-- **Async Components** - コンポーネント内で直接async/awaitを使用
-- **Suspense** - ストリーミングレンダリングによるUX向上
+1. Import this repository in Vercel (framework preset: **Next.js**, no extra config needed).
+2. Add the environment variable `TMDB_API_KEY` (Production and Preview).
+3. Deploy. If you add or change the key later, redeploy so the statically generated home page is rebuilt.
 
-### Next.js 15の機能
+## Project structure
 
-- **App Router** - ファイルベースのルーティング
-- **Intercepting Routes** - パラレルルートとインターセプティングルート
-- **Server Actions** - サーバーサイドでのデータ処理
-- **Streaming** - 段階的なコンテンツの読み込み
+```
+app/
+  @modal/(.)movie/[id]/   # Intercepted route: detail page as a modal
+  api/movies/[id]/videos/ # Server route that returns a trailer key
+  components/             # Banner, rows, detail view, shadcn/ui primitives
+  movie/[id]/             # Full-page detail route
+  page.tsx                # Home page
+lib/
+  tmdb.ts                 # TMDB client and types
+  actions/tmdb.ts         # Trailer lookup
+```
 
-### アーキテクチャパターン
+## Disclaimer
 
-- **Server/Client Component分離** - 適切な場所でクライアントコンポーネントを使用
-- **データフェッチング** - Server Componentsでの効率的なデータ取得
-- **エラーハンドリング** - 適切なエラー処理とフォールバック
-
-## 📝 スクリプト
-
-- `npm run dev` - 開発サーバーを起動
-- `npm run build` - プロダクションビルド
-- `npm run start` - プロダクションサーバーを起動
-- `npm run lint` - リンターを実行
-
-## ⚠️ 注意事項
-
-- TMDB APIキーがない場合、映画データは取得できません
-- APIのレート制限に注意してください
-- 本プロジェクトは学習目的のため、本番環境での使用は推奨しません
-
-## 📄 ライセンス
-
-このプロジェクトは学習目的で作成されています。
+This is a portfolio project and is not affiliated with or endorsed by Netflix. This product uses the TMDB API but is not endorsed or certified by TMDB.

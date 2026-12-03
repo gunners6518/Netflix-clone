@@ -1,4 +1,5 @@
-import { fetchMovieById } from "@/lib/tmdb";
+import { fetchMovieById, hasTmdbApiKey } from "@/lib/tmdb";
+import { SetupNotice } from "./SetupNotice";
 import { CloseModalButton } from "./CloseModalButton";
 import { fetchMovieVideos } from "@/lib/actions/tmdb";
 
@@ -8,6 +9,10 @@ type MovieDetailProps = {
 };
 
 export async function MovieDetail({ movieId, isModal = false }: MovieDetailProps) {
+  if (!hasTmdbApiKey()) {
+    return <SetupNotice />;
+  }
+
   const [movie, trailerKey] = await Promise.all([
     fetchMovieById(movieId),
     fetchMovieVideos(movieId),
@@ -52,7 +57,7 @@ export async function MovieDetail({ movieId, isModal = false }: MovieDetailProps
 
           {trailerKey && (
             <div className="mt-8">
-              <h2 className="text-2xl font-bold mb-4">トレイラー</h2>
+              <h2 className="text-2xl font-bold mb-4">Trailer</h2>
               <div className="aspect-video max-w-4xl rounded-lg overflow-hidden">
                 <iframe
                   className="w-full h-full"
